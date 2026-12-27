@@ -30,6 +30,6 @@ I work on the part of navigation that starts when GPS stops being trustworthy: *
 <br/>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/matrix-rain-dark.svg">
-  <img src="assets/matrix-rain-light.svg" alt="made by Louzinio el nino" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/signature-dark.webp">
+  <img src="assets/signature-light.webp" alt="Louzinio el nino: satellites over a desert rain bits that lock into the name" width="100%">
 </picture>
