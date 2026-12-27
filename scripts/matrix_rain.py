@@ -3,15 +3,14 @@
 Same idea as the desktop splash: half-width katakana and digits falling in
 columns, and a handful of columns seeded so that each letter of the signature
 locks in place the moment its column's head reaches it. Here it is pure SMIL so
-it runs inside a GitHub README, where scripts are stripped. Amir Latex opens
-an umbrella under it. Writes a dark and a light drawing: python scripts/matrix_rain.py assets
+it runs inside a GitHub README, where scripts are stripped. Writes a dark and a light drawing: python scripts/matrix_rain.py assets
 """
 
 import os
 import random
 import sys
 
-from scene import STILL, THEMES, amir
+from scene import THEMES
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else "assets"
 
@@ -88,7 +87,6 @@ def draw(theme):
     bg = BG = t["space"]
     RAIN = t["accent"]
     HEAD, LOCKED = HEADS[theme]
-    cat, css = amir("umbrella", theme, 2)
     rain, locks = zip(*(column(c) for c in range(cols)))
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{HEIGHT}" viewBox="0 0 {WIDTH} {HEIGHT}" role="img" aria-label="{MESSAGE}">
   <defs>
@@ -101,13 +99,11 @@ def draw(theme):
   <style>
     text {{ font-family: {MONO}; font-size: {FONT}px; font-weight: 700; text-anchor: middle; }}
     .sig {{ font-family: Consolas, 'Courier New', monospace; filter: url(#glow); }}
-    {css}{STILL}
   </style>
   <g clip-path="url(#frame)">
     <rect width="{WIDTH}" height="{HEIGHT}" fill="{bg}"/>
     {"".join(rain)}
     {"".join(locks)}
-    <g transform="translate(150 236)">{cat}</g>
   </g>
   <rect x="0.5" y="0.5" width="{WIDTH - 1}" height="{HEIGHT - 1}" rx="12" fill="none" stroke="{t["line"]}"/>
 </svg>

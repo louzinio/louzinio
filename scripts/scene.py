@@ -95,17 +95,6 @@ def stars(t, w, h, n, seed, clear=()):
     return '<g shape-rendering="crispEdges">' + "".join(f'<path fill="{c}" d="{d}"/>' for c, d in by.items()) + "</g>"
 
 
-# Amir Latex as the desktop-pet skill draws him (github.com/louzinio/desktop-pet-skill), an act of one costume a sheet:
-# the size of a frame, and how many of them, ten a second
-CAST = {"detective": ((108, 70), 40), "carpenter": ((148, 82), 50), "umbrella": ((168, 120), 50), "wardrobe": ((156, 98), 180)}
-
-
-def amir(role, theme, cell):
-    """Him in a role, his feet at 0, 0. In the dark he has a light line round him, or his fur would be lost."""
-    size, frames = CAST[role]
-    return sprite(f"{role}-{theme}", role, size, 10, frames // 10, frames / 10, cell, feet=True)
-
-
 class Type:
     """A face at a weight; text comes out as path data. Needs fonttools and brotli."""
 

@@ -1,4 +1,4 @@
-"""Render the GitHub contribution calendar as red-scale SVGs (light and dark), Amir Latex at work over it."""
+"""Render the GitHub contribution calendar as red-scale SVGs (light and dark)."""
 
 import datetime as dt
 import json
@@ -6,7 +6,7 @@ import os
 import sys
 import urllib.request
 
-from scene import STILL, THEMES, amir
+from scene import THEMES
 
 USER = os.environ.get("GH_USER", "louzinio")
 OUT_DIR = sys.argv[1] if len(sys.argv) > 1 else "assets"
@@ -29,8 +29,8 @@ MONO = "'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace"
 
 CELL, GAP = 16, 4
 STEP = CELL + GAP
-LEFT, TOP = 96, 126
-WIDTH, HEIGHT = 1200, 334
+LEFT, TOP = 96, 92
+WIDTH, HEIGHT = 1200, 300
 
 
 def fetch():
@@ -82,14 +82,12 @@ def render(cal, theme):
     legend_y = TOP + 7 * STEP + 22
     legend = "".join(f'<rect x="{legend_x + i * STEP}" y="{legend_y}" width="{CELL}" height="{CELL}" fill="{c}"/>'
                      for i, c in enumerate(t["levels"]))
-    cat, css = amir("carpenter", theme, 1.5)
     updated = dt.date.today().isoformat()
 
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{HEIGHT}" viewBox="0 0 {WIDTH} {HEIGHT}" role="img" aria-label="{total} contributions in the last year">
-  <style>{css}{STILL}</style>
   <rect x="0.5" y="0.5" width="{WIDTH - 1}" height="{HEIGHT - 1}" rx="12" fill="{t["space"]}" stroke="{t["line"]}"/>
-  <rect x="{LEFT}" y="46" width="3" height="20" fill="{t["accent"]}"/>
-  <text x="{LEFT + 14}" y="63" font-family="{SANS}" font-size="20" fill="{t["text"]}"><tspan font-weight="600">{total}</tspan> contributions in the last year</text>
+  <rect x="{LEFT}" y="34" width="3" height="20" fill="{t["accent"]}"/>
+  <text x="{LEFT + 14}" y="51" font-family="{SANS}" font-size="20" fill="{t["text"]}"><tspan font-weight="600">{total}</tspan> contributions in the last year</text>
   <g font-family="{MONO}" font-size="11" fill="{t["dim"]}">
     {"".join(months)}
     {days}
@@ -99,7 +97,6 @@ def render(cal, theme):
   </g>
   {"".join(cells)}
   {legend}
-  <g transform="translate({LEFT + 53 * STEP - 110} {TOP - 24})">{cat}</g>
 </svg>
 '''
 

@@ -10,7 +10,7 @@ import os
 import random
 import sys
 
-from scene import THEMES, Type, amir, card, marks, mix, pixels, polar, satellite, sprite, stars
+from scene import THEMES, Type, card, marks, mix, pixels, polar, satellite, sprite, stars
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else "assets"
 
@@ -159,11 +159,20 @@ def hero(theme):
                 css + more, "".join(o + body))
 
 
-def project(theme, title, lines, role):
+def project(theme, title, lines, art):
     t = THEMES[theme]
     w, h = 620, 190
-    s, css = amir(role, theme, 2)
-    body = [stars(t, w, h, 26, len(title), [(20, 20, 440, 170)]), f'<g transform="translate(486 172)">{s}</g>']
+    css, body = "", [stars(t, w, h, 26, len(title), [(20, 20, 440, 170)])]
+    if art == "cat":
+        # the project itself, changing costumes; in the dark with a light line round him, or his fur would be lost
+        s, css = sprite("wardrobe-" + theme, "w", (156, 98), 10, 18, 18, 2, feet=True)
+        body.append(f'<g transform="translate(486 172)">{s}</g>')
+    else:
+        # a satellite, and its signal coming down
+        body.append(f'<g transform="translate(524 74) scale(7)">{satellite(t["gnss"]["G"])}</g>')
+        for i, r in enumerate((10, 20, 30)):
+            body.append(f'<rect class="b{i}" shape-rendering="crispEdges" x="{524 - r}" y="{116 + i * 12}" width="{2 * r}" height="4" fill="{t["gold"]}"/>')
+            css += f"@keyframes b{i}{{0%{{opacity:.25}}{i * 25}%{{opacity:1}}{i * 25 + 25}%{{opacity:.25}}}}.b{i}{{animation:b{i} 1.6s step-end infinite}}"
     body.append(pixel.draw(title, 32, 66, 36, t["text"]))
     body += [sans.draw(line, 34, 104 + i * 26, 18, t["dim"]) for i, line in enumerate(lines)]
     return card(t, w, h, title + ": " + " ".join(lines), css, "".join(body))
@@ -173,8 +182,8 @@ def main():
     for theme in THEMES:
         for name, svg in {
             "hero": hero(theme),
-            "javad-logger": project(theme, "javad-logger", ["Everything a JAVAD receiver says,", "in one CSV. Windows and iPhone."], "detective"),
-            "desktop-pet-skill": project(theme, "desktop-pet-skill", ["A living pixel cat for any app.", "One line to add him."], "wardrobe"),
+            "javad-logger": project(theme, "javad-logger", ["Everything a JAVAD receiver says,", "in one CSV. Windows and iPhone."], "satellite"),
+            "desktop-pet-skill": project(theme, "desktop-pet-skill", ["A living pixel cat for any app.", "One line to add him."], "cat"),
         }.items():
             path = os.path.join(OUT, f"{name}-{theme}.svg")
             with open(path, "w", encoding="utf-8", newline="\n") as fh:

@@ -24,7 +24,7 @@ I work on the part of navigation that starts when GPS stops being trustworthy: *
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/contrib-dark.svg">
-  <img src="assets/contrib-light.svg" alt="Contribution graph, with Amir Latex the carpenter hammering on top of it" width="100%">
+  <img src="assets/contrib-light.svg" alt="Contribution graph" width="100%">
 </picture>
 
 <br/>
