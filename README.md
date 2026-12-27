@@ -31,5 +31,5 @@ I work on the part of navigation that starts when GPS stops being trustworthy: *
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/signature-dark.webp">
-  <img src="assets/signature-light.webp" alt="Louzinio el nino: satellites over a desert rain bits that lock into the name" width="100%">
+  <img src="assets/signature-light.webp" alt="made by Louzinio el nino, in the quiet under a dome that an antenna holds against a rain of red noise" width="100%">
 </picture>
