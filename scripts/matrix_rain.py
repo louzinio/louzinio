@@ -3,15 +3,17 @@
 Same idea as the desktop splash: half-width katakana and digits falling in
 columns, and a handful of columns seeded so that each letter of the signature
 locks in place the moment its column's head reaches it. Here it is pure SMIL so
-it runs inside a GitHub README, where scripts are stripped.
+it runs inside a GitHub README, where scripts are stripped. Amir Latex floats in
+front of it. Writes a dark and a light drawing: python scripts/matrix_rain.py assets
 """
 
+import os
 import random
 import sys
 
-random.seed(1337)
+from scene import STILL, THEMES, sprite
 
-OUT = sys.argv[1] if len(sys.argv) > 1 else "assets/matrix-rain.svg"
+OUT = sys.argv[1] if len(sys.argv) > 1 else "assets"
 
 MESSAGE = "made by Louzinio el nino"
 GLYPHS = [chr(c) for c in range(0xFF66, 0xFF9D)] + list("0123456789")
@@ -21,11 +23,8 @@ CELL_W, CELL_H = 18, 22
 FONT = 19
 TRAIL = 14
 
-BG = "#0d1117"
-BORDER = "#30363d"
-HEAD = "#fff0f0"
-RAIN = "#e5484d"
-LOCKED = "#ffd6d8"
+# head of a trail, and the letters of the signature
+HEADS = {"dark": ("#fff0f0", "#ffd6d8"), "light": ("#5c0a12", "#5c0a12")}
 
 MONO = "'MS Gothic', 'Noto Sans Mono CJK JP', 'Osaka-Mono', Consolas, monospace"
 
@@ -82,9 +81,16 @@ def column(col):
     return group, lock
 
 
-rain, locks = zip(*(column(c) for c in range(cols)))
-
-svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{HEIGHT}" viewBox="0 0 {WIDTH} {HEIGHT}" role="img" aria-label="{MESSAGE}">
+def draw(theme):
+    global BG, HEAD, RAIN, LOCKED
+    random.seed(1337)
+    t = THEMES[theme]
+    bg = BG = t["space"]
+    RAIN = t["accent"]
+    HEAD, LOCKED = HEADS[theme]
+    amir, css = sprite("amir-float", "a", 51, 12, 8, 12, 4)
+    rain, locks = zip(*(column(c) for c in range(cols)))
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{HEIGHT}" viewBox="0 0 {WIDTH} {HEIGHT}" role="img" aria-label="{MESSAGE}">
   <defs>
     <clipPath id="frame"><rect width="{WIDTH}" height="{HEIGHT}" rx="12"/></clipPath>
     <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
@@ -95,16 +101,19 @@ svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{HEIGH
   <style>
     text {{ font-family: {MONO}; font-size: {FONT}px; font-weight: 700; text-anchor: middle; }}
     .sig {{ font-family: Consolas, 'Courier New', monospace; filter: url(#glow); }}
+    {css}{STILL}
   </style>
   <g clip-path="url(#frame)">
-    <rect width="{WIDTH}" height="{HEIGHT}" fill="{BG}"/>
+    <rect width="{WIDTH}" height="{HEIGHT}" fill="{bg}"/>
     {"".join(rain)}
     {"".join(locks)}
+    <g transform="translate(128 118)">{amir}</g>
   </g>
-  <rect x="0.5" y="0.5" width="{WIDTH - 1}" height="{HEIGHT - 1}" rx="12" fill="none" stroke="{BORDER}"/>
+  <rect x="0.5" y="0.5" width="{WIDTH - 1}" height="{HEIGHT - 1}" rx="12" fill="none" stroke="{t["line"]}"/>
 </svg>
 '''
 
-with open(OUT, "w", encoding="utf-8") as f:
-    f.write(svg)
-print(f"{cols} columns, {len(svg) // 1024} KB")
+
+for name in THEMES:
+    with open(os.path.join(OUT, f"matrix-rain-{name}.svg"), "w", encoding="utf-8", newline="\n") as f:
+        f.write(draw(name))

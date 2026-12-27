@@ -1,10 +1,12 @@
-"""Render the GitHub contribution calendar as red-scale SVGs (light and dark)."""
+"""Render the GitHub contribution calendar as red-scale SVGs (light and dark), Amir Latex asleep over it."""
 
 import datetime as dt
 import json
 import os
 import sys
 import urllib.request
+
+from scene import STILL, THEMES, sprite
 
 USER = os.environ.get("GH_USER", "louzinio")
 OUT_DIR = sys.argv[1] if len(sys.argv) > 1 else "assets"
@@ -22,20 +24,13 @@ query($login: String!) {
 }
 """
 
-THEMES = {
-    "dark": dict(bg="#0d1117", border="#30363d", text="#e6edf3", muted="#8b949e", accent="#e5484d",
-                 levels=["#161b22", "#4a1216", "#7f1d24", "#c22a33", "#f0525a"]),
-    "light": dict(bg="#ffffff", border="#d0d7de", text="#1f2328", muted="#59636e", accent="#cf222e",
-                  levels=["#ebedf0", "#ffcdd0", "#ff8f96", "#e0434b", "#a3141c"]),
-}
-
 SANS = "'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif"
 MONO = "'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace"
 
 CELL, GAP = 16, 4
 STEP = CELL + GAP
-LEFT, TOP = 96, 92
-WIDTH, HEIGHT = 1200, 300
+LEFT, TOP = 96, 126
+WIDTH, HEIGHT = 1200, 334
 
 
 def fetch():
@@ -74,22 +69,24 @@ def render(cal, t):
             y = TOP + day["weekday"] * STEP
             n = day["contributionCount"]
             label = f'{n} contribution{"" if n == 1 else "s"} on {day["date"]}'
-            cells.append(f'<rect x="{x}" y="{y}" width="{CELL}" height="{CELL}" rx="3" '
+            cells.append(f'<rect x="{x}" y="{y}" width="{CELL}" height="{CELL}" '
                          f'fill="{t["levels"][level(n, peak)]}"><title>{label}</title></rect>')
 
     days = "".join(f'<text x="{LEFT - 12}" y="{TOP + i * STEP + 12}" text-anchor="end">{d}</text>'
                    for i, d in [(1, "Mon"), (3, "Wed"), (5, "Fri")])
     legend_x = LEFT + 53 * STEP - 5 * STEP - GAP
     legend_y = TOP + 7 * STEP + 22
-    legend = "".join(f'<rect x="{legend_x + i * STEP}" y="{legend_y}" width="{CELL}" height="{CELL}" rx="3" fill="{c}"/>'
+    legend = "".join(f'<rect x="{legend_x + i * STEP}" y="{legend_y}" width="{CELL}" height="{CELL}" fill="{c}"/>'
                      for i, c in enumerate(t["levels"]))
+    amir, css = sprite("amir-sleep", "z", 51, 8, 8, 8, 2)
     updated = dt.date.today().isoformat()
 
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{HEIGHT}" viewBox="0 0 {WIDTH} {HEIGHT}" role="img" aria-label="{total} contributions in the last year">
-  <rect x="0.5" y="0.5" width="{WIDTH - 1}" height="{HEIGHT - 1}" rx="12" fill="{t["bg"]}" stroke="{t["border"]}"/>
-  <rect x="{LEFT}" y="34" width="3" height="20" fill="{t["accent"]}"/>
-  <text x="{LEFT + 14}" y="51" font-family="{SANS}" font-size="20" fill="{t["text"]}"><tspan font-weight="600">{total}</tspan> contributions in the last year</text>
-  <g font-family="{MONO}" font-size="11" fill="{t["muted"]}">
+  <style>{css}{STILL}</style>
+  <rect x="0.5" y="0.5" width="{WIDTH - 1}" height="{HEIGHT - 1}" rx="12" fill="{t["space"]}" stroke="{t["line"]}"/>
+  <rect x="{LEFT}" y="46" width="3" height="20" fill="{t["accent"]}"/>
+  <text x="{LEFT + 14}" y="63" font-family="{SANS}" font-size="20" fill="{t["text"]}"><tspan font-weight="600">{total}</tspan> contributions in the last year</text>
+  <g font-family="{MONO}" font-size="11" fill="{t["dim"]}">
     {"".join(months)}
     {days}
     <text x="{legend_x - 10}" y="{legend_y + 12}" text-anchor="end">Less</text>
@@ -98,6 +95,7 @@ def render(cal, t):
   </g>
   {"".join(cells)}
   {legend}
+  <g transform="translate({LEFT + 53 * STEP - 60} 54)">{amir}</g>
 </svg>
 '''
 

@@ -7,6 +7,7 @@ on:
   push:
     paths:
       - scripts/contrib_graph.py
+      - scripts/scene.py
       - .github/workflows/contrib-graph.yml
 
 permissions:
