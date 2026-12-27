@@ -19,12 +19,12 @@ I work on the part of navigation that starts when GPS stops being trustworthy: *
 
 <p>
 <a href="https://github.com/louzinio/javad-logger"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/javad-logger-dark.svg"><img src="assets/javad-logger-light.svg" alt="javad-logger: everything a JAVAD receiver says, in one CSV. Windows and iPhone." width="49%"></picture></a>
-<a href="https://github.com/louzinio/desktop-pet-skill"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/desktop-pet-skill-dark.svg"><img src="assets/desktop-pet-skill-light.svg" alt="desktop-pet-skill: Amir Latex, a living pixel cat for any app. One line to add him." width="49%"></picture></a>
+<a href="https://github.com/louzinio/desktop-pet-skill"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/desktop-pet-skill-dark.svg"><img src="assets/desktop-pet-skill-light.svg" alt="desktop-pet-skill: a living pixel cat for any app. One line to add him." width="49%"></picture></a>
 </p>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/contrib-dark.svg">
-  <img src="assets/contrib-light.svg" alt="Contribution graph, with Amir Latex asleep over it" width="100%">
+  <img src="assets/contrib-light.svg" alt="Contribution graph, with Amir Latex the carpenter hammering on top of it" width="100%">
 </picture>
 
 <br/>

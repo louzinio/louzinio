@@ -10,7 +10,7 @@ import os
 import random
 import sys
 
-from scene import THEMES, Type, card, marks, mix, pixels, polar, satellite, sprite, stars
+from scene import THEMES, Type, amir, card, marks, mix, pixels, polar, satellite, sprite, stars
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else "assets"
 
@@ -127,7 +127,7 @@ def hero(theme):
     o += back
 
     # Amir: his path round the globe, behind it, once every 48 s
-    amir, more = sprite("amir-float", "a", 51, 12, 8, 12, 1)
+    astronaut, more = sprite("amir-float", "a", (51, 51), 12, 8, 12, 1)
     css += more + "@keyframes orbit{"
     n = len(m["place"]) - 1
     turn, last = 0, None
@@ -140,9 +140,9 @@ def hero(theme):
     first = m["place"][0]
     css += (f'}}.orbit{{animation:orbit 48s linear infinite;transform:translate({CX + first["x"] * RADIUS * 1.1:.1f}px,{CY + first["y"] * RADIUS * 1.1:.1f}px) '
             f'scale({first["size"] * RADIUS * 1.32 / 51:.3f})}}')
-    o.append(f'<g class="orbit">{amir}</g>')
+    o.append(f'<g class="orbit">{astronaut}</g>')
 
-    globe, more = sprite("globe-" + theme, "g", 68, 12, 10, 48, CELL)
+    globe, more = sprite("globe-" + theme, "g", (68, 68), 12, 10, 48, CELL)
     css += more
     o.append(f'<g transform="translate({CX} {CY})">{globe}</g>{jammer}')
 
@@ -159,17 +159,11 @@ def hero(theme):
                 css + more, "".join(o + body))
 
 
-def project(theme, title, lines, art):
+def project(theme, title, lines, role):
     t = THEMES[theme]
     w, h = 620, 190
-    css, body = "", [stars(t, w, h, 26, len(title), [(20, 20, 440, 170)])]
-    if art == "cat":
-        s, css = sprite("amir-float", "a", 51, 12, 8, 12, 3)
-        body.append(f'<g transform="translate(530 104)">{s}</g>')
-    else:
-        body.append(f'<g transform="translate(524 84) scale(7)">{satellite(t["gnss"]["G"])}</g>')
-        body.append(f'<path shape-rendering="crispEdges" fill="{t["gold"]}" d="' + "".join(
-            f"M{524 - r} {124 + i * 12}h{2 * r}v4h-{2 * r}z" for i, r in enumerate((10, 20, 30))) + '"/>')
+    s, css = amir(role, theme, 2)
+    body = [stars(t, w, h, 26, len(title), [(20, 20, 440, 170)]), f'<g transform="translate(486 172)">{s}</g>']
     body.append(pixel.draw(title, 32, 66, 36, t["text"]))
     body += [sans.draw(line, 34, 104 + i * 26, 18, t["dim"]) for i, line in enumerate(lines)]
     return card(t, w, h, title + ": " + " ".join(lines), css, "".join(body))
@@ -179,8 +173,8 @@ def main():
     for theme in THEMES:
         for name, svg in {
             "hero": hero(theme),
-            "javad-logger": project(theme, "javad-logger", ["Everything a JAVAD receiver says,", "in one CSV. Windows and iPhone."], "satellite"),
-            "desktop-pet-skill": project(theme, "desktop-pet-skill", ["Amir Latex, a living pixel cat", "for any app. One line to add him."], "cat"),
+            "javad-logger": project(theme, "javad-logger", ["Everything a JAVAD receiver says,", "in one CSV. Windows and iPhone."], "detective"),
+            "desktop-pet-skill": project(theme, "desktop-pet-skill", ["A living pixel cat for any app.", "One line to add him."], "wardrobe"),
         }.items():
             path = os.path.join(OUT, f"{name}-{theme}.svg")
             with open(path, "w", encoding="utf-8", newline="\n") as fh:

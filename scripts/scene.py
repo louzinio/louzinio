@@ -60,17 +60,19 @@ def satellite(colour):
                                          "e": mix(colour, WHITE, 0.55)})
 
 
-def sprite(file, name, side, cols, rows, seconds, cell):
-    """A sheet of frames as (markup, css): its middle at 0, 0, once through in `seconds`.
+def sprite(file, name, size, cols, rows, seconds, cell, feet=False):
+    """A sheet of frames as (markup, css): its middle at 0, 0 (or, with `feet`, the middle of its lower edge),
+    once through in `seconds`.
 
     Two steps() inside each other, along the row and down the rows, so no picture is thousands of pixels wide."""
     with open(os.path.join(ART, file + ".png"), "rb") as fh:
         data = base64.b64encode(fh.read()).decode()
-    w, h = side * cols, side * rows
+    (fw, fh) = size
+    w, h = fw * cols, fh * rows
     css = (f"@keyframes {name}x{{to{{transform:translateX(-{w}px)}}}}@keyframes {name}y{{to{{transform:translateY(-{h}px)}}}}"
            f".{name}x{{animation:{name}x {seconds / rows:g}s steps({cols}) infinite}}"
            f".{name}y{{animation:{name}y {seconds:g}s steps({rows}) infinite}}")
-    body = (f'<g transform="scale({cell:g}) translate({-side / 2:g} {-side / 2:g})"><clipPath id="{name}c"><rect width="{side}" height="{side}"/></clipPath>'
+    body = (f'<g transform="scale({cell:g}) translate({-fw / 2:g} {-fh if feet else -fh / 2:g})"><clipPath id="{name}c"><rect width="{fw}" height="{fh}"/></clipPath>'
             f'<g clip-path="url(#{name}c)"><g class="{name}y"><g class="{name}x">'
             f'<image width="{w}" height="{h}" style="image-rendering:pixelated" href="data:image/png;base64,{data}"/></g></g></g></g>')
     return body, css
@@ -91,6 +93,17 @@ def stars(t, w, h, n, seed, clear=()):
             d += f"M{x - 2} {y}h6v2h-6zM{x} {y - 2}h2v6h-2z"
         by[colour] = by.get(colour, "") + d
     return '<g shape-rendering="crispEdges">' + "".join(f'<path fill="{c}" d="{d}"/>' for c, d in by.items()) + "</g>"
+
+
+# Amir Latex as the desktop-pet skill draws him (github.com/louzinio/desktop-pet-skill), an act of one costume a sheet:
+# the size of a frame, and how many of them, ten a second
+CAST = {"detective": ((108, 70), 40), "carpenter": ((148, 82), 50), "umbrella": ((168, 120), 50), "wardrobe": ((156, 98), 180)}
+
+
+def amir(role, theme, cell):
+    """Him in a role, his feet at 0, 0. In the dark he has a light line round him, or his fur would be lost."""
+    size, frames = CAST[role]
+    return sprite(f"{role}-{theme}", role, size, 10, frames // 10, frames / 10, cell, feet=True)
 
 
 class Type:

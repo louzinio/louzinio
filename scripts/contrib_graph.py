@@ -1,4 +1,4 @@
-"""Render the GitHub contribution calendar as red-scale SVGs (light and dark), Amir Latex asleep over it."""
+"""Render the GitHub contribution calendar as red-scale SVGs (light and dark), Amir Latex at work over it."""
 
 import datetime as dt
 import json
@@ -6,7 +6,7 @@ import os
 import sys
 import urllib.request
 
-from scene import STILL, THEMES, sprite
+from scene import STILL, THEMES, amir
 
 USER = os.environ.get("GH_USER", "louzinio")
 OUT_DIR = sys.argv[1] if len(sys.argv) > 1 else "assets"
@@ -52,7 +52,8 @@ def level(count, peak):
     return 1 if ratio <= 0.25 else 2 if ratio <= 0.5 else 3 if ratio <= 0.75 else 4
 
 
-def render(cal, t):
+def render(cal, theme):
+    t = THEMES[theme]
     weeks = cal["weeks"]
     peak = max(d["contributionCount"] for w in weeks for d in w["contributionDays"]) or 1
     total = cal["totalContributions"]
@@ -63,6 +64,9 @@ def render(cal, t):
         x = LEFT + wi * STEP
         first = dt.date.fromisoformat(week["contributionDays"][0]["date"])
         if first.month != last_month and wi < len(weeks) - 2:
+            if months and wi - last_label < 3:  # a month with too few weeks for its name
+                months.pop()
+            last_label = wi
             months.append(f'<text x="{x}" y="{TOP - 10}">{first.strftime("%b")}</text>')
             last_month = first.month
         for day in week["contributionDays"]:
@@ -78,7 +82,7 @@ def render(cal, t):
     legend_y = TOP + 7 * STEP + 22
     legend = "".join(f'<rect x="{legend_x + i * STEP}" y="{legend_y}" width="{CELL}" height="{CELL}" fill="{c}"/>'
                      for i, c in enumerate(t["levels"]))
-    amir, css = sprite("amir-sleep", "z", 51, 8, 8, 8, 2)
+    cat, css = amir("carpenter", theme, 1.5)
     updated = dt.date.today().isoformat()
 
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{HEIGHT}" viewBox="0 0 {WIDTH} {HEIGHT}" role="img" aria-label="{total} contributions in the last year">
@@ -95,16 +99,16 @@ def render(cal, t):
   </g>
   {"".join(cells)}
   {legend}
-  <g transform="translate({LEFT + 53 * STEP - 60} 54)">{amir}</g>
+  <g transform="translate({LEFT + 53 * STEP - 110} {TOP - 24})">{cat}</g>
 </svg>
 '''
 
 
 def main():
     cal = fetch()
-    for name, theme in THEMES.items():
+    for name in THEMES:
         with open(os.path.join(OUT_DIR, f"contrib-{name}.svg"), "w", encoding="utf-8") as f:
-            f.write(render(cal, theme))
+            f.write(render(cal, name))
     print(f"{cal['totalContributions']} contributions")
 
 
